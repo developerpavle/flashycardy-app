@@ -1,0 +1,179 @@
+---
+alwaysApply: true
+---
+# Drizzle Database Interaction Rules
+
+This project uses Drizzle ORM for all database operations. All database interactions MUST use the Drizzle schema and queries defined in [schema.ts](mdc:src/db/schema.ts).
+
+## Database Schema
+
+The current schema defines the following tables:
+- `decksTable` - User's flashcard decks
+- `cardsTable` - Individual flashcards within decks
+
+## Mandatory Requirements
+
+### 1. Always Use Drizzle Schema
+- **DO**: Import and use tables from [schema.ts](mdc:src/db/schema.ts)
+- **DON'T**: Write raw SQL queries
+- **DON'T**: Use other ORMs or database libraries
+
+```typescript
+import { decksTable, cardsTable } from "@/db/schema";
+```
+
+### 2. Database Connection
+All database operations must use the proper Drizzle instance:
+
+```typescript
+import { drizzle } from 'drizzle-orm/neon-http';
+const db = drizzle(process.env.DATABASE_URL!);
+```
+
+### 3. Type Safety
+Always use Drizzle's type inference:
+
+```typescript
+// For inserts
+const newDeck: typeof decksTable.$inferInsert = {
+  userId: "user_123",
+  name: "Spanish Vocabulary",
+  description: "Basic Spanish words"
+};
+
+// For selects
+const deck: typeof decksTable.$inferSelect = await db.select().from(decksTable).where(eq(decksTable.id, 1));
+```
+
+## Required Import Patterns
+
+### Core Drizzle Imports
+```typescript
+import { drizzle } from 'drizzle-orm/neon-http';
+import { eq, and, or, desc, asc, like, count } from 'drizzle-orm';
+import { decksTable, cardsTable } from '@/db/schema';
+```
+
+## Standard Database Operations
+
+### CREATE Operations
+```typescript
+// Create a new deck
+const newDeck = await db.insert(decksTable).values({
+  userId: userId,
+  name: deckName,
+  description: description
+}).returning();
+
+// Create a new card
+const newCard = await db.insert(cardsTable).values({
+  deckId: deckId,
+  front: frontText,
+  back: backText
+}).returning();
+```
+
+### READ Operations
+```typescript
+// Get all decks for a user
+const userDecks = await db.select().from(decksTable)
+  .where(eq(decksTable.userId, userId));
+
+// Get deck with cards (join)
+const deckWithCards = await db.select()
+  .from(decksTable)
+  .leftJoin(cardsTable, eq(decksTable.id, cardsTable.deckId))
+  .where(eq(decksTable.id, deckId));
+
+// Get cards for a specific deck
+const deckCards = await db.select().from(cardsTable)
+  .where(eq(cardsTable.deckId, deckId));
+```
+
+### UPDATE Operations
+```typescript
+// Update deck information
+await db.update(decksTable)
+  .set({ 
+    name: newName, 
+    description: newDescription,
+    updatedAt: new Date()
+  })
+  .where(eq(decksTable.id, deckId));
+
+// Update card content
+await db.update(cardsTable)
+  .set({ 
+    front: newFront, 
+    back: newBack,
+    updatedAt: new Date()
+  })
+  .where(eq(cardsTable.id, cardId));
+```
+
+### DELETE Operations
+```typescript
+// Delete a deck (cards will cascade delete)
+await db.delete(decksTable)
+  .where(eq(decksTable.id, deckId));
+
+// Delete a specific card
+await db.delete(cardsTable)
+  .where(eq(cardsTable.id, cardId));
+```
+
+## Advanced Query Patterns
+
+### Filtering and Sorting
+```typescript
+// Search decks by name
+const searchResults = await db.select().from(decksTable)
+  .where(and(
+    eq(decksTable.userId, userId),
+    like(decksTable.name, `%${searchTerm}%`)
+  ))
+  .orderBy(desc(decksTable.createdAt));
+```
+
+### Aggregations
+```typescript
+// Count cards in a deck
+const cardCount = await db.select({ count: count() })
+  .from(cardsTable)
+  .where(eq(cardsTable.deckId, deckId));
+```
+
+## Error Handling
+Always wrap database operations in try-catch blocks:
+
+```typescript
+try {
+  const result = await db.insert(decksTable).values(deckData).returning();
+  return result[0];
+} catch (error) {
+  console.error('Database operation failed:', error);
+  throw new Error('Failed to create deck');
+}
+```
+
+## Migration Rules
+- Schema changes must be made in [schema.ts](mdc:src/db/schema.ts)
+- Run `npm run db:generate` to create migration files
+- Run `npm run db:migrate` to apply migrations
+- Never modify the database directly
+
+## Forbidden Practices
+- ❌ Raw SQL queries
+- ❌ Direct database connections bypassing Drizzle
+- ❌ Using other ORMs (Prisma, Sequelize, etc.)
+- ❌ Modifying schema outside of [schema.ts](mdc:src/db/schema.ts)
+- ❌ Database operations without proper error handling
+- ❌ Missing type annotations for database operations
+
+## Required Practices
+- ✅ Use Drizzle schema and query builder exclusively
+- ✅ Leverage TypeScript types from schema inference
+- ✅ Implement proper error handling
+- ✅ Use transactions for complex operations
+- ✅ Follow the established import patterns
+- ✅ Validate data before database operations

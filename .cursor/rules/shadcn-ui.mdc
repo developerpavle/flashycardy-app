@@ -1,0 +1,92 @@
+---
+alwaysApply: true
+---
+# shadcn/ui Component Library Rules
+
+This project uses shadcn/ui for all UI components. Follow these guidelines:
+
+## Initialization
+If shadcn/ui is not initialized in the project, run:
+```bash
+npx shadcn@latest init
+```
+
+## Component Installation
+Before using any shadcn/ui component, ensure it's installed. Use this command pattern:
+```bash
+npx shadcn@latest add [component-name]
+```
+
+Examples:
+- `npx shadcn@latest add button`
+- `npx shadcn@latest add card`
+- `npx shadcn@latest add input`
+- `npx shadcn@latest add dialog`
+- `npx shadcn@latest add form`
+
+## Usage Guidelines
+
+### Always Use shadcn/ui Components
+- **DO**: Use shadcn/ui components for all UI elements (buttons, inputs, cards, dialogs, etc.)
+- **DON'T**: Create custom UI components when a shadcn/ui equivalent exists
+- **DON'T**: Use plain HTML elements for interactive components
+
+### Import Pattern
+Import components from the components/ui directory:
+```typescript
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+```
+
+### Component Variants
+Use the built-in variant system:
+```typescript
+// Button variants
+<Button variant="default">Primary</Button>
+<Button variant="secondary">Secondary</Button>
+<Button variant="outline">Outline</Button>
+<Button variant="ghost">Ghost</Button>
+<Button variant="destructive">Delete</Button>
+
+// Button sizes
+<Button size="sm">Small</Button>
+<Button size="default">Default</Button>
+<Button size="lg">Large</Button>
+```
+
+### Styling
+- Use Tailwind CSS classes for additional styling
+- Leverage shadcn/ui's built-in design system
+- Maintain consistency with the component library's design tokens
+
+### Common Components to Install
+For typical applications, consider installing these components:
+- `button` - Primary interactive element
+- `input` - Form inputs
+- `card` - Content containers
+- `dialog` - Modals and overlays
+- `form` - Form handling
+- `label` - Form labels
+- `select` - Dropdown selections
+- `textarea` - Multi-line text input
+- `checkbox` - Boolean inputs
+- `radio-group` - Single selection from multiple options
+- `toast` - Notifications
+- `table` - Data display
+- `badge` - Status indicators
+- `avatar` - User representations
+- `skeleton` - Loading states
+
+### Configuration Files
+The project should include:
+- `components.json` - shadcn/ui configuration
+- `lib/utils.ts` - Utility functions (cn function for class merging)
+- `components/ui/` - Generated component directory
+
+### Best Practices
+1. Always check if a component exists in shadcn/ui before creating custom UI
+2. Install components as needed rather than all at once
+3. Follow the component's documentation for proper usage
+4. Use TypeScript for better type safety with components
+5. Leverage the accessibility features built into shadcn/ui components
